@@ -1,3 +1,5 @@
+# tab画像用にサイズを変更する
+
 from PIL import Image
 
 img = Image.open("tab.png")

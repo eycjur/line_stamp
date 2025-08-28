@@ -1,6 +1,5 @@
 # imagesディレクトリ内の画像を読み込んで、main,tab以外を01から順番に改名する
 
-
 import shutil
 from pathlib import Path
 
