@@ -40,14 +40,14 @@ export function cutout({width,height,data}) {
 
 function caption(text) {
   const lines = text.split('\\n')
-  const maxHeight = lines.length > 1 ? 110 : 130
+  const maxHeight = 130
   const label = canvas(300,maxHeight)
   const ctx = label.getContext('2d')
   ctx.textAlign = 'center'
   ctx.lineJoin = 'round'
   ctx.strokeStyle = 'white'
   ctx.fillStyle = '#252338'
-  for (let size=56;size>=6;size--) {
+  function measure(size) {
     const stroke = Math.max(1,Math.floor(size/10))
     ctx.font = '800 '+size+'px "Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif'
     const step = size+2*stroke
@@ -55,7 +55,16 @@ function caption(text) {
     const above = Math.ceil(Math.max(...metrics.map((m,i)=>m.actualBoundingBoxAscent-i*step)))
     const below = Math.ceil(Math.max(...metrics.map((m,i)=>m.actualBoundingBoxDescent+i*step)))
     const height = above+below+2*stroke
-    if (height>maxHeight || metrics.some(m=>Math.max(m.width/2,m.actualBoundingBoxLeft,m.actualBoundingBoxRight)+stroke>150)) continue
+    if (height>maxHeight || metrics.some(m=>Math.max(m.width/2,m.actualBoundingBoxLeft,m.actualBoundingBoxRight)+stroke>150)) return null
+    return {stroke,step,above,height}
+  }
+  for (let size=56;size>=6;size--) {
+    const fit = measure(size)
+    if (!fit) continue
+    // 元の枠に収まる最大サイズを基準に、複数行だけ縮小して再計測する。
+    const layout = lines.length === 1 ? fit : measure(Math.max(6,Math.round(size*0.85)))
+    if (!layout) continue
+    const {stroke,step,above,height} = layout
     ctx.lineWidth = stroke*2
     lines.forEach((line,i)=>{
       const y = stroke+above+i*step
