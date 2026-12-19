@@ -1,0 +1,11 @@
+{
+  "name": "line-stamp",
+  "private": true,
+  "scripts": {
+    "test": "node --test test_*.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.4"
+  }
+}

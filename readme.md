@@ -1,27 +1,18 @@
 # どうぶつスタンプ工房
 
-ローカルのWeb画面からVercel AI Gatewayを通じて動物のイラストを生成し、白い縁取り文字を合成した候補を選びます。キャラクターの事前準備やCanvaでの編集は不要です。
+[どうぶつスタンプ工房を開く](https://eycjur.github.io/line_stamp/)
 
-## 起動
+ブラウザからVercel AI Gatewayに直接画像をリクエストし、背景透過、白い縁取り文字の合成、ZIP作成を端末内で行います。Pythonやアプリ用のサーバーは不要です。日本語フォントは端末のものを使うため、文字の見た目は環境により変わります。
 
-macOSのヒラギノ角ゴシック W8とPython、Pillowを使います。初回はリポジトリ直下で以下を実行します。
+## 初回設定
 
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install Pillow
-```
-
-[Vercel AI Gateway](https://vercel.com/ai-gateway) でAPIキーを発行します。以下を実行して[スタンプ工房](http://127.0.0.1:8765/) を開きます。終了は Ctrl+C です。
-
-```zsh
-.venv/bin/python app.py
-```
+[Vercel AI Gateway](https://vercel.com/ai-gateway) で自分のAPIキーを発行します。ローカル版とはブラウザの保存領域が異なるため、公開版で再度登録してください。
 
 右上の「設定」を開き、APIキーを入力し、「暗号化して保存」を押します。暗号文はlocalStorageに、ブラウザが自動生成した取り出し不可の鍵（CryptoKey）はIndexedDBに保存します。以前のパスフレーズで保存した場合のみ、移行時に一度入力します。
 
-同じブラウザプロファイルを使える人は自動でキーを利用できます。共有環境では使用後に「保存したキーを削除」を押してください。
+同じブラウザプロファイルを使える人は自動でキーを利用できます。同じオリジン（eycjur.github.io）の他のページからも保存領域にアクセスできるため、共有端末では保存せず、予算を制限した専用キーを推奨します。
 
-生成時のみ復号したキーをローカルサーバーに送り、Vercel AI Gatewayへの認証に使います。削除後も開始済みの生成は続きます。削除してもVercel側のキーは失効しません。
+復号したキーは生成時にVercel AI Gatewayに直接送信します。削除後も開始済みの生成は続きます。削除してもVercel側のキーは失効しません。
 
 ## 作成から登録まで
 
@@ -38,3 +29,15 @@ python3 -m venv .venv
 絵柄は[生成プロンプト](prompts/stamp_prompt.md)で指定します。緑の背景を透過するため、塗りむらがないかプレビューで確認してください。
 
 生成ボタン横の概算は未生成・再試行分のみです。1ドル162円の固定換算で、1枚あたり[Gemini](https://ai-gateway.vercel.sh/v1/models) は512pxで0.045ドル、[GPT](https://developers.openai.com/api/docs/guides/image-generation/) は低画質固定で0.006ドル、[FLUX](https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models) は512pxで0.03ドルで計算します。入力料金や手数料は含みません。
+
+## 開発と公開
+
+Node.js 24で次のコマンドを実行し、`dist/` をローカルの静的HTTPサーバーで配信します。ブラウザの暗号化機能を使うため、localhostまたはHTTPSで開きます。
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run build
+```
+
+mainへのpushでGitHub Actionsがテストとビルドを実行し、`dist/` だけをGitHub Pagesに公開します。APIキーをリポジトリやActionsに登録する必要はありません。ブラウザ内のZIP作成にはfflate（MIT）を使用します。
