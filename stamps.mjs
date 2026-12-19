@@ -40,7 +40,8 @@ export function cutout({width,height,data}) {
 
 function caption(text) {
   const lines = text.split('\\n')
-  const label = canvas(300,130)
+  const maxHeight = lines.length > 1 ? 110 : 130
+  const label = canvas(300,maxHeight)
   const ctx = label.getContext('2d')
   ctx.textAlign = 'center'
   ctx.lineJoin = 'round'
@@ -54,7 +55,7 @@ function caption(text) {
     const above = Math.ceil(Math.max(...metrics.map((m,i)=>m.actualBoundingBoxAscent-i*step)))
     const below = Math.ceil(Math.max(...metrics.map((m,i)=>m.actualBoundingBoxDescent+i*step)))
     const height = above+below+2*stroke
-    if (height>130 || metrics.some(m=>Math.max(m.width/2,m.actualBoundingBoxLeft,m.actualBoundingBoxRight)+stroke>150)) continue
+    if (height>maxHeight || metrics.some(m=>Math.max(m.width/2,m.actualBoundingBoxLeft,m.actualBoundingBoxRight)+stroke>150)) continue
     ctx.lineWidth = stroke*2
     lines.forEach((line,i)=>{
       const y = stroke+above+i*step
